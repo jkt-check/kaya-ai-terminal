@@ -4,7 +4,7 @@
 
 > [中文 README](README.md)
 
-**kaya** is **the AI terminal built for AI developers**, running on **your own Mac / Windows PC**. It brings model management, coding-agent management, a security gateway and an AI brain into one full terminal workspace.
+**kaya** is **the AI terminal built for AI developers**, running on **your own Mac**. It brings model management, coding-agent management, a security gateway and an AI brain into one full terminal workspace.
 
 ## Core Capabilities and Full Terminal
 
@@ -15,7 +15,7 @@
 | **Security gateway** | An optional local model gateway, off by default; only explicitly connected coding-agent model requests are checked, blocked or scrubbed according to policy, with supported replacements restored when possible and protection records available |
 | **AI brain** | Use terminal context to explain commands, errors and agent plans, read progress, and summarize results and next steps; with coding mode and per-tab approval, send instructions to supported agents and hand off tasks and context |
 
-**A full terminal is the foundation**: zsh on macOS and PowerShell on Windows, your shell profiles, aliases, scripts and command-line tools, independent PTYs, multiple tabs and panes. Your own terminal commands and the AI's restricted tool execution are separate paths.
+**A full terminal is the foundation**: login zsh with your shell profiles, aliases, scripts and command-line tools, independent PTYs, multiple tabs and panes. Your own terminal commands and the AI's restricted tool execution are separate paths.
 
 **Core does not mean exhaustive**: type `@` or `/agents` to bind running agents and work with multiple agents in parallel. The cross-agent ToDo List, cross-device coordination, Feishu / Slack (WeCom coming soon), browser remote access, memory, scheduled tasks, web search, image input, session history, usage statistics, privacy audit, config optimization and auto-update remain part of the product. The core grouping changes no support status, subscription requirement or authorization boundary. Privacy First, speed and simplicity remain product-wide principles. See the [user guide](docs/PRODUCT.en.md).
 
@@ -43,7 +43,6 @@ This is kaya's **public documentation repository** — published content only, *
 Installers are published on the **[official kaya download page](https://yunhou.ai/download)**:
 
 - **macOS**: download `kaya-intl-v<version>-macos-universal.dmg` (universal for Apple Silicon and Intel), then drag `kaya.app` into `/Applications`.
-- **Windows (x64)**: download `kaya-intl-v<version>-windows-x64.exe` (nsis, recommended) or `.msi`, and run the installer.
 
 See the [user guide — Install kaya](docs/PRODUCT.en.md#install-kaya) and the per-version [release notes](RELEASE_NOTES.en.md) for details.
 

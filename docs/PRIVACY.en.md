@@ -2,7 +2,7 @@
 
 > [中文版](PRIVACY.md)
 
-*Last synced: 2026-11-06 · Based on kaya v3.2.10 and the latest positioning update. Implementation paths and historical test counts refer to the product repository; this public repository contains no source code.*
+*Last synced: 2026-12-09 · Note: kaya is currently available for macOS only (the Windows edition has been discontinued). Implementation paths and historical test counts refer to the product repository; this public repository contains no source code.*
 
 > **The top priority is user privacy. Never leak private information to the LLM.**
 >
@@ -15,7 +15,7 @@
 
 ## 1. The One-Sentence Promise
 
-> kaya runs on **your own Mac / Windows PC**, and the LLM only sees what you **actively give it**.
+> kaya runs on **your own Mac**, and the LLM only sees what you **actively give it**.
 > **By default it cannot see any of your files.** Whatever you put under `~/.kaya/`,
 > whatever secrets are in what you type — only after passing through 5 gates does it
 > enter the LLM's context.
@@ -353,7 +353,7 @@ answers with yunhou's DeepSeek key. Before sending, the client trims to the
 server's limits (message count / per-message bytes / total bytes — the oldest
 history is dropped first; dropping content before send is itself a
 privacy-relevant behavior). The login token (refresh_token) lives only in the
-system keychain (macOS Keychain / Windows Credential Manager). Switching to **Ollama** (local inference) keeps inference and conversation / tool content on the machine; the signed-in usage heartbeat and explicitly consented cloud Token usage upload are separate channels, independent of the provider choice.
+system keychain (macOS Keychain). Switching to **Ollama** (local inference) keeps inference and conversation / tool content on the machine; the signed-in usage heartbeat and explicitly consented cloud Token usage upload are separate channels, independent of the provider choice.
 Switching to **OpenAI compatible** sends content to your chosen provider. Local
 state storage still has no central server — but the default data **egress**
 goes through the yunhou server, a change since round-138 that the privacy
@@ -715,8 +715,8 @@ pipeline**:
   (2026-08-22 P2 / 2026-09-20,
   see §4.7); WeCom has no cards this round — decisions are still made on the
   desktop, and the IM side cannot self-authorize.
-- **Credentials live only in the system keychain (macOS Keychain / Windows
-  Credential Manager)**: the Feishu App Secret / WeCom Secret / Slack dual
+- **Credentials live only in the system keychain (macOS Keychain)**: the Feishu
+  App Secret / WeCom Secret / Slack dual
   tokens (app-level `xapp-` + bot `xoxb-`, 2026-09-20) are written to
   the system keychain on save — never to a file on disk, never read back into
   the UI, and never sent to any LLM provider along with conversation content.
@@ -889,7 +889,7 @@ through yunhou servers — in-memory pass-through only, never persisted").
   persisted enabled flag live in `~/.kaya/remote/device.json` (atomic write,
   0o600); the device name is display-only on the remote side. Relay tickets and
   access_tokens are never persisted (the access_token is memory-only; the
-  refresh_token lives in the system keychain (macOS Keychain / Windows Credential Manager)).
+  refresh_token lives in the system keychain (macOS Keychain)).
 - **Stated honestly (audit gap)**: remote turns reuse the IM `handle_inbound`
   pipeline, so in-flight turn origins are also recorded as `TurnOrigin::Im`
   (no dedicated Remote variant yet); as with the IM channels (§4.6), remote inbound/outbound turns are not yet written to the
@@ -3467,7 +3467,7 @@ and keeps them verbatim:
 | Terminal scrollback | `~/.kaya/terminal/<tabId>.log` | Rust scrollback append (round-89) | 10MB cap + truncate-to-75% rotation; deleted on tab close |
 | Per-tab shell history | `~/.kaya/history/<tab_id>.history` | Rust per-tab HISTFILE (round-111); since Windows port Phase 2, Windows sessions use the PSReadLine `HistorySavePath` (injected by per-tab init.ps1, the HISTFILE equivalent) | merged back into the global history on tab close (`~/.zsh_history` on macOS; kaya's own `global.history` on Windows — see `history/io.rs`); file 0o600 |
 | Login token (refresh_token) | system keychain (macOS: since 2026-10-21 the `authv:<variant>:refresh_token` field of the single unified item `com.kaya.byok` / `vault` — all secrets in one item = at most one keychain authorization per launch; Windows: single item under the variant service `com.kaya.auth` etc., unchanged) | Rust `auth_tauri` (round-137/138, writes only refresh_token; since 2026-10-21 persisted into the unified item via `secret_tauri::auth_token_*`) | deleted on logout / 401 cleanup; access_token not persisted (memory only, 15min TTL) |
-| API Key (your own key / model library providers) | system keychain (macOS Keychain / Windows Credential Manager; single-item JSON map, field name `llm_api_key_<providerId>`; on macOS since 2026-10-21 stored in the same unified item `com.kaya.byok` / `vault` as the login token / OAuth bundles) | `src/lib/secrets.ts` (`secret_set/delete/get`) + Rust `secret_tauri` (allowlist `^[a-z0-9_]{1,64}$`) and `model_library` (absorbed on library upsert) | User clears manually (deleting a library entry deletes its key too); **never written to localStorage or to the library file** — localStorage only gets an empty string scrub (since v30) |
+| API Key (your own key / model library providers) | system keychain (macOS Keychain; single-item JSON map, field name `llm_api_key_<providerId>`; on macOS since 2026-10-21 stored in the same unified item `com.kaya.byok` / `vault` as the login token / OAuth bundles) | `src/lib/secrets.ts` (`secret_set/delete/get`) + Rust `secret_tauri` (allowlist `^[a-z0-9_]{1,64}$`) and `model_library` (absorbed on library upsert) | User clears manually (deleting a library entry deletes its key too); **never written to localStorage or to the library file** — localStorage only gets an empty string scrub (since v30) |
 | OAuth token bundle (model library providers; access / refresh / expires_at / device_id / optional ChatGPT-only account_id) | system keychain (same backend; on macOS since 2026-10-21 the `llm_oauth_<provider_id>` field of the unified item `com.kaya.byok` / `vault` (legacy standalone items lazily migrate on first read); on Windows the **separate logical key** `llm_oauth_<provider_id>` + generation manifest + chunks + per-chunk SHA-256 are unchanged (the manifest commit is the only atomic switch point); the `com.kaya.byok` namespace is **shared across region / variant** by default, so a dev / intl build can read the same credential and two concurrently running variants deleting it will sign each other out; **isolated worktree dev profiles are the explicit exception**: a valid debug profile started by `npm run tauri:dev:isolated` stores login tokens / BYOK / OAuth / Tavily / channel secrets under `com.kaya.byok.dev.<profile>` and the corresponding dev auth services, without reading or migrating production / legacy shared-dev credentials; production items and namespaces are unchanged) | Rust `secret_tauri::oauth_token_{get,set,delete}_sync` (called by the shell's `provider_auth` / `provider_oauth`) | Deleted on "Sign out" / provider deletion; an upstream 401·403 on refresh only sets the **in-memory** expired marker (the bundle is kept and overwritten by re-login); the access token is also cached in `AuthRuntime` memory (re-read from the keychain after restart; refreshed first when within 300 s of expiry); **never written to localStorage or the library file, never in IPC / logs / the audit trail / debug dumps**; the generic `secret_get/set/delete` explicitly reject `llm_oauth_*`. Known boundary: if the keychain write fails after a successful refresh, the new token lives only in memory (fine for this process); after a restart the keychain may hold a rotated-away refresh token, so the user must sign in again (with no separate warning); current macOS deletion and legacy-source cleanup share the vault file lock. Cleanup failures return a fixed error for retry and do not claim successful sign-out; unknown schema rejects writes and preserves legacy sources |
 | Unified model library (provider definitions, **no keys**) | `~/.kaya/model-library.json` | Rust `model_library` (commands `model_library_list/upsert/delete`; the Settings "Models" tab and the Agents panel read/write the same store) | User deletes manually; **v2 (2026-10-16 provider hierarchy) is two-layered: a provider carries up to three protocol endpoints (chat / anthropic / openai — endpoints hold no key and, since v2, no model) plus a model list (`models`: model id + enabled / vision / protocols / capabilities / gateway-alias slug) plus provider-level `extra_headers` (custom outbound headers; the values are quasi-sensitive: persisted with this file at 0o600, but they never enter app_log / audit / debug dump / LLM context — see the batch-one additions in §7.11)**; a v1 library file (no `version` / `entries` shape) is migrated automatically by the first library command (v2 + rewritten top-level `bindings`, leaving a `<store>.migrated-v1-<ts>` backup — a copy made before the atomic rewrite, not a rename; a separate **one-time migration** (2026-10-28) clears the protocol whitelist old online discovery wrote onto auto rows (the single-element shape `protocols:["chat"]` and friends) so the rows inherit every enabled endpoint of their provider again, leaving a `<store>.migrated-protocols-<ts>` backup **when it actually cleared rows** (distinct prefix, never overwriting the v1 backup; when no model rows are cleared the library file is still rewritten for the completion marker and JSON formatting, without an extra dedicated whole-library copy); that backup is 0o600, stays on this machine, and can be deleted by the user; the keychain key `llm_api_key_<m_id>` → `llm_api_key_<p_id>` move is two-phase: write the new key → commit the v2 library file → delete the old key, so a crash or a failed delete leaves at most an orphan old key — **a usable credential always exists at every point, no key is lost**). The old `~/.kaya/agent-providers.json` (which stored keys in **plaintext**) is absorbed automatically on first launch: keys move up into the keychain and the original file is renamed `agent-providers.json.migrated` (any leftover plaintext can be deleted by the user). File written 0o600 atomically with tightening of old permissions, reusing `write_with_backup` (the same implementation as review C3, 2026-08-20) |
 | Model-library ↔ agent bindings | `~/.kaya/model-library.json`, top-level `bindings` | Rust `model_library` command-layer orchestration (adopt / sync) | User deletes manually; cleared automatically when the provider is deleted, the bound model is removed, or its protocol endpoint is removed; **holds only `agent_id → {provider_id, model_id, via_gateway, kaya_managed?}` mappings, no keys whatsoever** (2026-09-10 agent bindings; upgraded to provider + model two-level bindings 2026-10-16) |
@@ -5056,7 +5056,7 @@ When changing:
   path** under `~/.kaya/tmp-images/` to the driven coding agent as text; the
   agent reads the file itself, and whether the agent supports reading images is
   outside kaya's judgment.
-- **No Linux desktop release** — the desktop app currently ships for macOS and Windows x64 (Windows port since 2026-08-24; see §5.3 for the Windows semantics layer); Linux is supported by kaya-cli only.
+- **macOS desktop only (no Linux desktop release; Windows edition discontinued)** — the desktop app currently ships for macOS Universal only (the historical Windows x64 semantics layer is documented in §5.3); Linux is supported by kaya-cli only.
 - **Gateway start/stop cannot save running agents (2026-10-13, declared expected behavior)** — exit write-back / boot reconciliation only fixes configs for agents started *in the future*; when the gateway stops or kaya crashes, an **already-running** agent process (whose env was already injected with the gateway address) keeps pointing at the dead port, and its requests fail until the user restarts that agent. When kaya is force-killed there is no write-back chance at all — the dead-config window lasts until the next kaya launch, when boot reconciliation self-heals (§7.11). Separately, the gateway Phase 1 PII detection **does not cover IP addresses** (a decided deviation — rationale and consequences in the final block of §7.11)
 
 ---
@@ -5101,7 +5101,7 @@ Every change must at minimum:
 
 ## 14. One-Sentence Summary
 
-> kaya **runs on your Mac / Windows PC**, and **by default** the LLM cannot see file
+> kaya **runs on your Mac**, and **by default** the LLM cannot see file
 > contents. Built-in AI input and tool execution are governed by five gates; the
 > security gateway covers only explicitly connected agent model requests. Local
 > state is not automatically cloud-synced. Enabled egress paths, on-disk content

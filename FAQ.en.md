@@ -22,7 +22,7 @@
 
 **Which platforms are supported?**
 
-macOS (universal dmg for Apple Silicon and Intel) and Windows x64 (msi / nsis installers; nsis recommended). Linux is not supported yet. Installers are downloaded from the [official kaya download page](https://yunhou.ai/download).
+macOS 12 or later (one universal dmg for Apple Silicon and Intel). Windows and Linux are not currently offered. Installers are downloaded from the [official kaya download page](https://yunhou.ai/download).
 
 **macOS says it "cannot verify the developer" — what do I do?**
 
@@ -35,10 +35,6 @@ This is **normal macOS behavior**, not kaya sneakily requesting permissions. Whe
 - Click "Allow" once and that folder won't prompt again (each new folder still asks once — that's macOS by design and cannot be removed at the app layer).
 - If you let the AI run shell commands often, grant kaya Full Disk Access once (System Settings → Privacy & Security → Full Disk Access → add kaya.app). kaya's 5 privacy gates still ensure the LLM cannot see your file contents by default; FDA only lets kaya's terminal subprocesses work normally.
 - Since macOS Sequoia, the system re-asks for Screen Recording permission roughly monthly — that's an OS behavior every desktop app sees.
-
-**Which shell is used on Windows?**
-
-PowerShell 7 (pwsh) by default, falling back to the built-in Windows PowerShell 5.1; git-bash users can keep their POSIX environment via `$SHELL`. Shortcuts map to the Ctrl+Shift family on Windows (the ⌘ family on macOS).
 
 ---
 
@@ -64,7 +60,7 @@ Files are not uploaded arbitrarily; file content you provide or scrubbed termina
 
 **Where is my API key stored?**
 
-Only in your machine's **system keychain** (macOS Keychain / Windows Credential Manager, since v2.2.1; local configuration from earlier versions is migrated automatically). It is sent to your chosen LLM provider in the authentication header of each request, for that provider's authentication — never to any other party, and never written to the audit log. kaya does not promise "never uploaded": any network request needs authentication, and authentication needs the key.
+Only in your machine's **system keychain** (macOS Keychain, since v2.2.1; local configuration from earlier versions is migrated automatically). It is sent to your chosen LLM provider in the authentication header of each request, for that provider's authentication — never to any other party, and never written to the audit log. kaya does not promise "never uploaded": any network request needs authentication, and authentication needs the key.
 
 **Can the AI delete my files?**
 
@@ -104,11 +100,11 @@ The command the AI attempted may be: outside the allowlist (denied by default), 
 
 **Is each tab an independent shell?**
 
-Yes. Every tab gets its own PTY, loads your `.zshrc` (or your PowerShell profile on Windows), and matches your native terminal's environment, aliases, and conda setup. Each tab has its own working directory, command history, and scrollback; on close, its history merges back into your global shell history.
+Yes. Every tab gets its own PTY, loads your `.zshrc`, and matches your native terminal's environment, aliases, and conda setup. Each tab has its own working directory, command history, and scrollback; on close, its history merges back into your global shell history.
 
 **Common shortcuts?**
 
-macOS: ⌘T new tab, ⌘W close, ⌘1–9 switch tabs, ⌘D / ⌘⇧D split, ⌘⌥arrow to move between panes, ⌘⇧F focus mode, ⌘0/=/- font size. On Windows these map to the Ctrl+Shift family, with exceptions detailed in [Keyboard Shortcuts](docs/PRODUCT.en.md#keyboard-shortcuts).
+⌘T new tab, ⌘W close, ⌘1–9 switch tabs, ⌘D / ⌘⇧D split, ⌘⌥arrow to move between panes, ⌘⇧F focus mode, ⌘0/=/- font size. Full list in [Keyboard Shortcuts](docs/PRODUCT.en.md#keyboard-shortcuts).
 
 **A tab disconnected — how do I recover?**
 
