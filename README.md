@@ -4,7 +4,7 @@
 
 > [English README](README.en.md)
 
-kaya 是运行在**你自己的 Mac / Windows PC** 上、**为 AI 开发者打造的 AI 终端**。它以完整终端为基础，把模型管理、编程 Agent 管理、安全网关和 AI 大脑放进同一个开发工作区。
+kaya 是运行在**你自己的 Mac** 上、**为 AI 开发者打造的 AI 终端**。它以完整终端为基础，把模型管理、编程 Agent 管理、安全网关和 AI 大脑放进同一个开发工作区。
 
 ## 核心能力与完整终端
 
@@ -15,7 +15,7 @@ kaya 是运行在**你自己的 Mac / Windows PC** 上、**为 AI 开发者打�
 | **安全网关** | 可选、默认关闭的本机模型网关；仅对明确接入的编程 Agent 模型请求按策略检查、拦截或脱敏，支持的替换在响应中尝试还原，保护记录可查看 |
 | **AI 大脑** | 结合终端上下文解释命令、错误与 Agent 方案，读取进展、整理结果和下一步；经 coding 模式及逐标签页授权后向受支持的 Agent 输入指令、交接任务与上下文 |
 
-**完整终端是产品基础**：macOS 上使用 zsh，Windows 上使用 PowerShell，保留你的 shell 配置、alias、脚本和命令行工具，支持独立 PTY、多标签页与多窗格。用户自己的终端操作与 AI 的受限工具执行是两条独立路径。
+**完整终端是产品基础**：使用登录 zsh，保留你的 shell 配置、alias、脚本和命令行工具，支持独立 PTY、多标签页与多窗格。用户自己的终端操作与 AI 的受限工具执行是两条独立路径。
 
 **核心能力不是全部能力**：聊天里敲 `@` 或 `/agents` 可以绑定运行中的 Agent，多个 Agent 真正并行；跨 Agent ToDoList、跨机协同、飞书 / Slack（企业微信即将支持）、浏览器远程访问、记忆、定时任务、联网搜索、图片输入、会话历史、用量统计、隐私审计、配置优化与自动更新等现有能力同样保留。核心分类不改变其支持状态、订阅要求或授权边界；Privacy First、快速、简洁高效仍是产品原则。详见[用户手册](docs/PRODUCT.md)。
 
@@ -43,7 +43,6 @@ kaya 是运行在**你自己的 Mac / Windows PC** 上、**为 AI 开发者打�
 安装包统一在 **[kaya 官网下载页](https://www.yunhouai.com/download)** 发布：
 
 - **macOS**：下载 `kaya-v<版本>-macos-universal.dmg`（Apple Silicon 与 Intel 通用），拖入 `/Applications` 即可。
-- **Windows (x64)**：下载 `kaya-v<版本>-windows-x64.exe`（nsis，推荐）或 `.msi`，双击按向导安装。
 
 详细步骤见 [用户手册 · 安装 kaya](docs/PRODUCT.md#安装-kaya) 与各版本 [发布说明](RELEASE_NOTES.md)。
 

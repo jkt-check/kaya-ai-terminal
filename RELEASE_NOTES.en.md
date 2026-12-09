@@ -1,6 +1,7 @@
 # Release Notes
 
 > User-facing release notes, sorted by version in descending order. Each version's new features, improvements, and fixes are described for end users, without internal implementation details.
+> Note: kaya is currently available for macOS only (the Windows edition has been discontinued).
 > Maintenance convention: update this file on every release (the website consumes it as the release notes); security fixes describe only the impact and upgrade advice, never the exploitation details. Internal engineering records live in `CHANGELOG.md`.
 > This is the English mirror of `RELEASE_NOTES.md` — keep both in sync.
 
@@ -112,11 +113,10 @@
 - **Fixed sensitive info in wrapped terminal echo possibly escaping redaction (privacy)**: extra-wide lines typed in the terminal (e.g. long card numbers) get re-drawn wrapped by the shell, which could split the digits into fragments the redaction rules no longer recognized. Impact: card-number-like info in terminal-read content under wrap-redraw scenarios. All users are advised to upgrade.
 - **Unreliable Esc-to-stop**: Esc did nothing when focus wasn't in the input box; now Esc stops a streaming reply from anywhere and immediately shows a "stopped" confirmation. Also fixed Esc being misinterpreted as "stop reply" while the task panel, tab rename, IME candidate window, or top-bar menu had their own Esc semantics.
 - **Pane-close confirmation wording**: closing a single pane no longer asks about closing the "Tab" — the message matches the actual behavior.
-- **Invalid shell path silently disconnecting the terminal**: saving a nonexistent shell path in Settings used to leave the terminal Disconnected with no clear cause; the path is now validated before saving (exists / is a file / executable, relaxed on Windows), with a clear error and nothing persisted on failure.
+- **Invalid shell path silently disconnecting the terminal**: saving a nonexistent shell path in Settings used to leave the terminal Disconnected with no clear cause; the path is now validated before saving (exists / is a file / executable), with a clear error and nothing persisted on failure.
 - **Failure HTML flooding the settings UI**: when installing an agent failed behind a network block, the entire HTML error page rendered into the UI; error logs are now collapsed by default with over-long lines truncated.
 - **Three issues with endpoint toggles**: turning off all three endpoints reported a generic error without saying "enable at least one"; disabling the OpenAI endpoint left the Agents panel unaware; disabling an endpoint discarded its saved values. Each is fixed — dedicated message, panel shows "endpoint disabled" and blocks binding, and disabling preserves values for a clean re-enable.
 - **Settings semantics labeling**: apply-immediately controls (language, scrollback) are now labeled "Applies immediately", distinct from items that require clicking "Save".
-- **Windows: shell shown in Settings didn't match the actual terminal**: on Windows, Settings could show a stale `/bin/zsh` while the terminal actually ran PowerShell; the displayed value is now reconciled to reality at launch, and the "follow system default" semantics are unaffected.
 - **Audit evaluation results not visible**: after an evaluation finished, the report rendered below the session list with no visible change in the viewport; the view now auto-scrolls to the result.
 
 **🚀 Improvements**
@@ -210,13 +210,6 @@
 **🐛 Fixes**
 
 - **Terminal freezing / permanently blank screen after focusing or switching panes (including OpenCode) is fully fixed**: v2.2.1 addressed only one of the causes; this release fixes all three that stacked up — a hidden terminal pane is no longer re-laid-out at a near-zero width, the clear now happens strictly in sync with the window-resize notification, and focus transitions no longer squeeze the terminal through intermediate widths. A running coding agent no longer freezes or blanks out from abnormal resize events.
-- **Windows: `clear` / `cls` now actually clears the screen**: previously, when part of the Windows clear sequence was dropped to protect scrollback, the visible area kept stale content, so it looked like clear did nothing. The viewport is now always cleared while scrollback is still preserved.
-- **Windows: `Ctrl+Alt+Arrow` no longer leaks escape sequences into the terminal**: that combination is the app's own pane-navigation shortcut; the arrow key's escape sequence used to be sent to the terminal as well.
-- **Windows / git-bash: complete terminal initialisation**: terminals started under git-bash now get their own command history, idle/directory markers and working-directory tracking — the missing working-directory marker previously caused a "directory no longer exists, fell back to home" notice after every command.
-- **Windows: more reliable detection of running coding agents**: fixed npm-installed CLIs (such as Kimi Code) not being detected on Windows, which broke "send to the agent", waiting-for-confirmation and `/agents` binding; also fixed agent update / uninstall being unavailable under the default Node install layout.
-- **Windows: glob wildcards work again**: fixed `*` and similar patterns being silently treated as literals and not expanded when running commands under bash / git-bash.
-- **Windows: saving keys no longer errors when many entries are configured** (the system credential store has a size limit), and a transient read failure can no longer wipe other stored keys by mistake.
-- **Windows: corrected the global command-history location and command-extension parsing**: no more stray unused `.zsh_history`, and backslash paths no longer cause a wrong file extension to be derived (that parsing gates whether file redirection under `~/.kaya` is allowed — a security hardening, upgrading is recommended).
 
 **🚀 Improvements**
 
@@ -227,7 +220,7 @@
 **✨ New Features**
 
 - **Configure a model once — shared by Chat and coding agents**: Settings → Models _is_ the coding agents' provider library — one shared configuration, maintained in **Settings → Models** (adding, editing and deleting all live there; the Agents panel only binds an entry to an agent). One entry can carry three optional endpoints — Chat, Anthropic and OpenAI: Claude Code uses the Anthropic one, Kimi Code / OpenCode / Codex use the OpenAI one (falling back to the Chat one when it is empty), and the Chat side prefers the Chat one (falling back to the OpenAI one), so configuring once covers both sides. API keys now live in the system keychain and are **no longer stored in plain text in config files**; per-agent configurations from older versions are migrated and merged automatically on the first launch after upgrading.
-- **Predictable proxy behaviour**: network requests kaya makes itself (chat, account, update checks, web search, channel connections) no longer follow the system proxy setting and **connect directly by default** — a machine-wide proxy will not change how the app behaves locally. Two exceptions: (1) Feishu / WeCom message traffic is sent by a third-party SDK and still reads the `HTTP_PROXY` / `HTTPS_PROXY` environment variables (this only happens when you launch kaya from a terminal that exports them — launching from Finder / the Start menu usually does not); (2) requests issued from inside the UI by the system WebView (such as the audit page's model evaluation) follow the WebView's own network settings.
+- **Predictable proxy behaviour**: network requests kaya makes itself (chat, account, update checks, web search, channel connections) no longer follow the system proxy setting and **connect directly by default** — a machine-wide proxy will not change how the app behaves locally. Two exceptions: (1) Feishu / WeCom message traffic is sent by a third-party SDK and still reads the `HTTP_PROXY` / `HTTPS_PROXY` environment variables (this only happens when you launch kaya from a terminal that exports them — launching from Finder usually does not); (2) requests issued from inside the UI by the system WebView (such as the audit page's model evaluation) follow the WebView's own network settings.
 
 **🚀 Improvements**
 
@@ -236,7 +229,7 @@
 
 **🐛 Fixes**
 
-- **A coding agent running in focus mode no longer freezes the terminal or garbles the display**: fixed an issue where entering focus mode (the ⛶ button in the top-right, or ⌘⇧F / Ctrl+Shift+F) hid the terminal but did not actually remove the terminal panel from the layout — it was re-laid-out at a near-zero width, so a running coding agent (reproduced with OpenCode) repeatedly received tiny window-resize notifications, freezing itself and garbling the terminal, and in severe cases making the whole app unresponsive with tabs and panes unclickable. Focus mode now hides the terminal properly, so agents no longer receive abnormal resize events.
+- **A coding agent running in focus mode no longer freezes the terminal or garbles the display**: fixed an issue where entering focus mode (the ⛶ button in the top-right, or ⌘⇧F) hid the terminal but did not actually remove the terminal panel from the layout — it was re-laid-out at a near-zero width, so a running coding agent (reproduced with OpenCode) repeatedly received tiny window-resize notifications, freezing itself and garbling the terminal, and in severe cases making the whole app unresponsive with tabs and panes unclickable. Focus mode now hides the terminal properly, so agents no longer receive abnormal resize events.
 
 - **Deleting a model entry also deletes its API key** (the confirmation dialog says so); deleting the model currently in use falls back to the built-in model instead of leaving a dangling selection.
 
@@ -282,7 +275,7 @@
 
 **🐛 Fixes**
 
-- **AI couldn't find commands during Feishu/WeCom remote sessions**: in the installed app, remote turns ran commands with a minimal environment, so tools like brew / nvm / cargo reported "command not found"; remote turns now use exactly the same environment as desktop chats. On Windows, also fixed: CLIs installed to a custom npm directory were invisible, and launching from a customized terminal could drop PATH entries.
+- **AI couldn't find commands during Feishu/WeCom remote sessions**: in the installed app, remote turns ran commands with a minimal environment, so tools like brew / nvm / cargo reported "command not found"; remote turns now use exactly the same environment as desktop chats.
 - **Automatic turns yield better to remote replies**: coding-mode automatic turns now check for an in-progress remote reply before firing, and quietly retract if rejected — no more false "asking AI to continue…" banners; rare timing edges where conversation state could be reset or a reply could go unrecorded are fixed as well.
 
 ## v2.1.16 (2026-09-06)
@@ -311,7 +304,7 @@
 - **Feishu "can receive but can't reply"**: after a Mac wakes from sleep, replies sent from kaya to Feishu could silently fail for a long time (up to about two hours before recovering on its own), while incoming Feishu messages kept arriving. Expired tokens are now force-refreshed with an automatic resend, and sends that fail right after wake (network not ready yet) get one automatic retry.
 - **Terminal no longer stays scrolled up when you type**: previously, after long output like `ps aux`, scrolling up and then typing left the view stuck in the scrollback; now any input scrolls back to the bottom first, matching iTerm behavior.
 - **Settings tab titles no longer wrap vertically**: with more settings tabs, titles like "General" were squeezed into one character per line; tabs now stay on a single line and scroll horizontally when they overflow.
-- **Terminal column mismatch after moving the window across displays**: dragging the window between a Retina display and a standard-resolution external monitor (or changing Windows display scaling) could leave a right-edge gap or a one-column mismatch; the terminal now re-fits automatically.
+- **Terminal column mismatch after moving the window across displays**: dragging the window between a Retina display and a standard-resolution external monitor could leave a right-edge gap or a one-column mismatch; the terminal now re-fits automatically.
 - **Tab rename input could exit editing unexpectedly**: on a busy system, the inline rename input could lose focus to the background terminal right after opening (losing the rename); switching tabs no longer steals focus from input fields.
 
 ## v2.1.14 (2026-09-05)
@@ -384,12 +377,6 @@
 - Fixed an issue where chat history was silently lost when local storage filled up; a clear prompt is now shown.
 - Output from the agent installation process is now scrubbed before being displayed, avoiding brief exposure of credentials that install scripts may emit.
 
-## v2.1.9 (2026-08-30)
-
-**🐛 Fixes**
-
-- Fixed an issue on Windows where the split-pane shortcuts (Ctrl+Shift+D / Ctrl+Shift+S) could leave terminal panes "frozen" (unable to type or close).
-
 ## v2.1.8 (2026-08-29)
 
 **✨ New Features**
@@ -410,36 +397,18 @@
 - The Agents panel now supports **uninstalling** installed coding agents (with confirmation, limited to kaya-managed installations).
 - IM channel enhancement: when a coding agent is waiting for confirmation or has finished, the event is now injected into the IM session so the AI can perceive and handle it — no longer just a one-way notification.
 
-**🐛 Fixes (from real Windows device feedback)**
+**🐛 Fixes**
 
-- Fixed garbled text when reading UTF-8 files on Chinese Windows (PowerShell 5.1).
 - Fixed an issue where, with a custom npm global directory, an agent showed "installation complete" but could not be detected or found in the terminal; when post-install detection fails, clear remediation guidance is now shown.
 - Improved coding mode's perception of coding agents: newly launched agents are detected promptly, status reporting is more accurate, and occasional false reports are reduced.
 
 ## v2.1.6 (2026-08-27)
 
-**✨ New Features — First Windows Desktop Release (x64)**
-
-- kaya officially supports Windows: PowerShell 7 preferred, Windows PowerShell 5.1 as fallback, and git-bash users automatically keep their original shell.
-- Terminal experience aligned with macOS: independent session per tab, history, and user profile loaded for the command-line environment.
-- Shortcuts mapped per platform: Windows uses the Ctrl+Shift family (corresponding to the ⌘ family on macOS).
-- Windows adaptation for agent detection/installation: automatically discovers npm install paths and retries via a China mirror when direct npm access fails.
-- Coding mode fully functional on Windows: foreground coding agent detection, authorization cards, and interaction-waiting notifications are all restored.
-- Windows installers released (msi / nsis); in-app update guidance prefers nsis.
-
 **🐛 Fixes**
 
-- Fixed GBK garbling of command output on Chinese Windows.
-- Fixed console windows briefly flashing when executing commands on Windows.
 - Fixed an issue where Node/npm installed while kaya was running required a restart to be recognized.
-- Feishu/WeCom channel connection errors are now visible and inspectable on Windows (Settings → AppLog); the channel panel shows the most recent connection error in real time.
 - Built-in model now automatically retries on network jitter and renews expired logins, with clearer error messages.
 - claude-code gained a DeepSeek (Anthropic-compatible) provider preset for one-click configuration.
-
-**⚠️ Known Limitations (first Windows release)**
-
-- Certain PowerShell syntax may be incorrectly rejected by the safety policy (conservative rejection; normal commands are unaffected).
-- Background "grandchild processes" may fail to be cleaned up when a command finishes in a few scenarios.
 
 ## v2.1.5 (2026-08-26)
 

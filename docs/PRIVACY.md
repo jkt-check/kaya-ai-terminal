@@ -2,7 +2,7 @@
 
 > [English version](PRIVACY.en.md)
 
-*最后同步:2026-11-06 · 基于 kaya v3.2.10 与最新产品定位调整;实现路径与历史测试计数引用产品仓库,本公开仓库不含源代码。*
+*最后同步:2026-12-09 · 说明：kaya 当前仅提供 macOS 版本（Windows 版本已下架）；实现路径与历史测试计数引用产品仓库，本公开仓库不含源代码。*
 
 > **第一优先级是用户隐私,绝不把隐私信息报漏给 LLM。**
 >
@@ -14,7 +14,7 @@
 
 ## 1. 一句话承诺
 
-> kaya 运行在**你自己的 Mac / Windows PC** 上,LLM 只看得到你**主动给
+> kaya 运行在**你自己的 Mac** 上,LLM 只看得到你**主动给
 > 它**的内容。**默认它什么文件都看不到**;你往 `~/.kaya/`
 > 下放了什么、你说的话里有什么 secret,被 5 道关卡过完之后,才进
 > LLM 的 context。
@@ -262,7 +262,7 @@ guard / scrub 管道**(高熵 base64 与 secret 形态不可区分,进 guard 会
 (JWT)发往 **yunhou 第一方服务器**,由服务端持 DeepSeek key 代答。客户端
 发送前按服务端限额裁剪(消息条数 / 每条字节 / 总字节上限,超限丢最早历史
 —— 发送前丢内容,本身是隐私相关行为)。登录令牌(refresh_token)只存在
-系统钥匙串(macOS Keychain / Windows 凭据管理器)。改用 **Ollama**(本地推理)可做到推理与对话 / 工具内容零外发;登录后的使用情况心跳与经明确同意的云端 Token 用量上传是独立通道,不受 Provider 选择影响。改用 **OpenAI 兼容**
+系统钥匙串(macOS Keychain)。改用 **Ollama**(本地推理)可做到推理与对话 / 工具内容零外发;登录后的使用情况心跳与经明确同意的云端 Token 用量上传是独立通道,不受 Provider 选择影响。改用 **OpenAI 兼容**
 则内容发往你自选的服务商。本机状态存储仍无中心服务器 —— 但默认数据
 **出口**经 yunhou 服务器,这是 round-138 起的变化,隐私定位需明确知情。
 
@@ -530,7 +530,7 @@ post-scrub 字节数 — 一次 scrub 可能把 5 KiB 的粘贴缩到 1 KiB
   未授权只发授权请求、不写盘。飞书 / Slack 侧授权决议经**交互卡片(按钮)**做出
   (2026-08-22 P2 / 2026-09-20,见 §4.7);企微侧本轮无卡片,决议仍在桌面端做出,
   IM 侧无法自我授权。
-- **凭证只存系统钥匙串(macOS Keychain / Windows 凭据管理器)**:飞书 App Secret / 企微 Secret / Slack 双 token(app-level `xapp-` + bot `xoxb-`,2026-09-20)在保存时写入
+- **凭证只存系统钥匙串(macOS Keychain)**:飞书 App Secret / 企微 Secret / Slack 双 token(app-level `xapp-` + bot `xoxb-`,2026-09-20)在保存时写入
   系统钥匙串,不落盘文件、UI 不回读显示,也绝不随对话内容发往任何 LLM provider。
 - **长连接直连平台**:飞书走官方 WebSocket 长连接(open-lark),企微走
   `wss://openws`,Slack 走 Socket Mode WSS(app-level token 换 `connections.open`
@@ -658,7 +658,7 @@ provider 一条路径扩到两条,因此全部默认关、显式 opt-in:
 - **本地落盘**:设备身份(随机 ULID + 展示名)与 enabled 持久化开关落
   `~/.kaya/remote/device.json`(0o600 原子写);设备名只用于远程端
   展示。relay ticket 与 access_token 不落盘(access_token 仅内存,
-  refresh_token 在系统钥匙串(macOS Keychain / Windows 凭据管理器))。
+  refresh_token 在系统钥匙串(macOS Keychain))。
 - **如实说明(审计缺口)**:远程会话复用 IM 的 `handle_inbound` 管线,
   在途回合来源标记同样记为 `TurnOrigin::Im`(尚无独立 Remote 变体);
   与 §4.6 的 IM 渠道同口径 —— 远程收发行暂未接入审计 JSONL,该缺口
@@ -2276,7 +2276,7 @@ root/本机攻击者)同一口径。
 | 终端滚动历史 | `~/.kaya/terminal/<tabId>.log` | Rust scrollback append(round-89) | 10MB cap + truncate-to-75% 轮转;tab 关闭即删 |
 | Per-tab shell 历史 | `~/.kaya/history/<tab_id>.history` | Rust per-tab HISTFILE(round-111);Windows 移植 Phase 2 起 Windows 会话为 PSReadLine `HistorySavePath`(per-tab init.ps1 注入,等价 HISTFILE 机制) | tab 关闭 merge 回全局历史(macOS 为 `~/.zsh_history`,Windows 为 kaya 自管的 `global.history`,见 `history/io.rs`);文件 0o600 |
 | 登录令牌(refresh_token) | 系统钥匙串(macOS:2026-10-21 起统一条目 `com.kaya.byok` / `vault` 的 `authv:<variant>:refresh_token` 字段,全 secret 单 item = 启动至多 1 次钥匙串授权;Windows:variant service `com.kaya.auth` 等单条目,不变) | Rust `auth_tauri`(round-137/138,只写 refresh_token;2026-10-21 起经 `secret_tauri::auth_token_*` 落统一条目) | 登出 / 401 清理删除;access_token 不持久化(仅内存,15min TTL) |
-| API Key(自备 key / 模型库 provider) | 系统钥匙串(macOS Keychain / Windows 凭据管理器;单条目 JSON map,字段名 `llm_api_key_<provider id>`;macOS 2026-10-21 起与登录令牌 / OAuth 同存统一条目 `com.kaya.byok` / `vault`) | `src/lib/secrets.ts`(`secret_set/delete/get`)+ Rust `secret_tauri`(白名单 `^[a-z0-9_]{1,64}$`)与 `model_library`(库 upsert 时吸收) | 用户主动清(删模型库 provider 连带删 key);**不落 localStorage、不落库文件** —— localStorage 只写空串 scrub(v30 起) |
+| API Key(自备 key / 模型库 provider) | 系统钥匙串(macOS Keychain;单条目 JSON map,字段名 `llm_api_key_<provider id>`;macOS 2026-10-21 起与登录令牌 / OAuth 同存统一条目 `com.kaya.byok` / `vault`) | `src/lib/secrets.ts`(`secret_set/delete/get`)+ Rust `secret_tauri`(白名单 `^[a-z0-9_]{1,64}$`)与 `model_library`(库 upsert 时吸收) | 用户主动清(删模型库 provider 连带删 key);**不落 localStorage、不落库文件** —— localStorage 只写空串 scrub(v30 起) |
 | OAuth token 包(模型库 provider;access / refresh / expires_at / device_id / 仅 ChatGPT 可选 account_id) | 系统钥匙串(同一后端;macOS 2026-10-21 起为统一条目 `com.kaya.byok` / `vault` 的 `llm_oauth_<provider_id>` 字段(旧独立条目首读惰性迁移);Windows 维持**独立逻辑键** `llm_oauth_<provider_id>` + generation manifest + 分片 + 每片 SHA-256 不变(提交 manifest 是唯一原子切换点);命名空间 `com.kaya.byok` 默认**不分 region / variant** —— dev / intl 构建可读同一凭据,两个 variant 同时运行时互删凭据会互相踢下线;**WorkTree isolated dev profile 是显式例外**:`npm run tauri:dev:isolated` 的合法 debug profile 把登录令牌 / BYOK / OAuth / tavily / 渠道凭据统一放到 `com.kaya.byok.dev.<profile>` 与对应 dev auth service,不读取或迁移正式版 / 旧共享 dev 凭据,prod 条目与 namespace 不变) | Rust `secret_tauri::oauth_token_{get,set,delete}_sync`(由壳层 `provider_auth` / `provider_oauth` 调用) | 「退出登录」/ 删除 provider 即删除;refresh 被上游 401·403 拒绝只置**纯内存** expired 标记(token 包保留,重新登录覆盖);access token 另在 `AuthRuntime` 内存缓存(重启可靠 keychain 重读;临期 <300s 先 refresh);**不落 localStorage、不落库文件、不进 IPC / 日志 / 审计 / debug dump**;通用 `secret_get/set/delete` 显式拒收 `llm_oauth_*`。已知边界:refresh 成功后若 keychain 写入失败,新 token 只在内存(本进程继续可用),重启后 keychain 里可能是已被轮换作废的旧 refresh token → 需要重新登录(用户不会收到单独提示)；macOS 新版删除与 legacy 源清理在同一 vault 文件锁内，清理失败返回固定错误并可重试，不宣称登出完成；未知 schema 拒写，不清 legacy 源 |
 | 统一模型库(provider 定义,**不含 key**) | `~/.kaya/model-library.json` | Rust `model_library`(命令 `model_library_list/upsert/delete`;Settings「模型」tab 与 Agents 面板同源读写) | 用户主动删;**v2(2026-10-16 供应商分层)两层结构:一个 provider 携带三个可选协议端点(chat / anthropic / openai,端点不含 key、不再带 model)+ 一份模型清单(`models`:模型 id + enabled / vision / protocols / capabilities / 网关别名 slug)+ provider 级 `extra_headers`(自定义出站头,值是准敏感数据:随本文件落盘 0o600,但绝不进 app_log / 审计 / debug dump / LLM 上下文 —— 见 §7.11 批次一新增面)**;v1 库文件(version 缺省 / `entries` 形状)首个库命令自动迁移(v2 + 顶层 `bindings` 改写,迁移前留底 `<store>.migrated-v1-<ts>`,copy 先留底再原子改写,非 rename;另有一项**一次性迁移**(2026-10-28)把旧在线发现写下的 auto 行协议白名单(`protocols:["chat"]` 等单元素形状)清成「继承 Provider 全部启用端点」,**有实际清理时**才留底 `<store>.migrated-protocols-<ts>`(同名不同前缀,与 v1 留底互不覆盖),留底同样 0o600、只留本机、用户可自行删除;没有模型行被清理时，库文件仍会因完成标记及 JSON 重排而重写，不额外保留这份专用整库副本;keychain 键 `llm_api_key_<m_id>` → `llm_api_key_<p_id>` 两阶段搬移:先写新键 → 提交 v2 库文件 → 再删旧键,崩溃或删旧失败最多留下孤儿旧键,**任一时点至少一份可用凭据,不丢 key**)。旧 `~/.kaya/agent-providers.json`(曾**明文**存 key)首启自动迁移:key 上收 keychain、原文件改名为 `agent-providers.json.migrated`(残留明文可由用户自行删除)。文件 0o600 原子写 + 旧权限收紧,复用 `write_with_backup`(即 2026-08-20 review C3 的同一实现) |
 | 模型库 ↔ agent 绑定记录 | `~/.kaya/model-library.json` 顶层 `bindings` | Rust `model_library` 命令层编排(adopt / sync) | 用户主动删;provider 被删 / 绑定模型被摘 / 协议端点被摘掉即随之清除;**只存 `agent_id → {provider_id, model_id, via_gateway, kaya_managed?}` 映射,不含任何密钥**(2026-09-10 agent 绑定;2026-10-16 升级为 provider + model 两级) |
@@ -3296,8 +3296,8 @@ judge 永远报 decision-drift**(已锁测试,见 `auditEval.test.ts`)。改时:
   支持)——「发送给 agent」按钮只把 `~/.kaya/tmp-images/` 下的**绝对路径**
   文本交接给被驾驶的编程 agent,由它自行读文件,agent 是否支持读图不在
   kaya 判定范围内
-- **Linux 桌面版未发布** — 桌面版当前为 macOS 与 Windows x64(Windows
-  移植 2026-08-24 起,Windows 语义层见 §5.3);Linux 仅 kaya-cli 支持
+- **仅支持 macOS 桌面版（Linux 桌面版未发布，Windows 版已下架）** — 当前桌面版仅发布 macOS Universal
+  (历史上曾维护 Windows x64 移植,Windows 语义层记录见 §5.3);Linux 仅 kaya-cli 支持
 - **代理不做系统代理 / PAC / 自动探测(2026-10-30)** — 只有「关闭」与
   「手动代理」两种状态;不读取 macOS 系统代理设置、不解析 PAC、不按域名
   自动选不同代理,也不提供忽略 TLS 证书错误的开关。应用代理只作用于
@@ -3345,7 +3345,7 @@ judge 永远报 decision-drift**(已锁测试,见 `auditEval.test.ts`)。改时:
 
 ## 14. 一句话总结
 
-> kaya **运行在你的 Mac / Windows PC** 上,**默认** LLM 看不到文件内容,
+> kaya **运行在你的 Mac** 上,**默认** LLM 看不到文件内容,
 > 内置 AI 的输入与工具执行受五道关卡约束,安全网关只保护明确接入的 Agent 模型请求。
 > 本机状态不自动云同步;已启用功能的外发路径、内容落盘例外和审计覆盖缺口均在本文列明。
 > **Privacy First 是结构性的,不是放开任意访问的配置项。**

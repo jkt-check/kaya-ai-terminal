@@ -16,7 +16,7 @@
 
 ## Welcome to kaya
 
-kaya is a macOS / Windows desktop app positioned as **the AI terminal built for AI developers**: a full terminal workspace with model management, coding-agent management, a security gateway and an AI brain. Open it and you will see two panels: the AI brain's chat panel on the left, and a real terminal on the right, just like the one you use every day (zsh on macOS, PowerShell on Windows). The AI can read scrubbed terminal output to explain commands, inspect the environment and follow agent progress; its tools execute in a separate subprocess, never by typing into your regular shell prompt.
+kaya is a macOS desktop app positioned as **the AI terminal built for AI developers**: a full terminal workspace with model management, coding-agent management, a security gateway and an AI brain. Open it and you will see two panels: the AI brain's chat panel on the left, and a real terminal on the right, just like the one you use every day (login zsh). The AI can read scrubbed terminal output to explain commands, inspect the environment and follow agent progress; its tools execute in a separate subprocess, never by typing into your regular shell prompt.
 
 On the model side there is a unified **model library** (two levels: provider → model, with a 200+ provider catalog) and an optional **local model gateway (security gateway)**: configure once and use everywhere, real keys never land in any agent's config file, and sensitive content is checked, blocked or scrubbed according to policy before sending, with supported replacements restored when possible.
 
@@ -39,7 +39,7 @@ kaya highlights **four core capabilities**, built on a **full terminal**.
 | **Security gateway** | The "Model Gateway" described below, optional and off by default; only explicitly connected coding-agent model requests are checked, blocked or scrubbed according to policy, with supported replacements restored when possible and protection records available |
 | **AI brain** | Use terminal context to explain commands, errors and agent plans, read progress, and summarize results and next steps; with coding mode and per-tab approval, send instructions to supported agents and hand off tasks, context and conclusions between projects |
 
-**Full terminal**: macOS / Windows support, zsh / PowerShell, your shell profile, aliases, scripts and command-line tools, independent PTYs, multiple tabs and panes, and focus mode. Your own terminal commands are not limited by the AI tool allowlist.
+**Full terminal**: login zsh with your shell profile, aliases, scripts and command-line tools, independent PTYs, multiple tabs and panes, and focus mode. Your own terminal commands are not limited by the AI tool allowlist.
 
 **Other existing capabilities remain part of the product**: local multi-agent collaboration, the cross-agent ToDo List, cross-device coordination, IM channels, browser remote access, memory, scheduled tasks, web search, image input, session history, usage statistics, privacy audit, config optimization and auto-update all remain available. The core grouping only sets the presentation focus; it changes no support status, subscription requirement or authorization boundary. Non-core does not mean experimental. Privacy First, speed and simplicity remain product-wide principles.
 
@@ -88,7 +88,7 @@ The complete capabilities below remain organized into five usage groups, not ano
 - **File queries**: list directory contents, count file sizes, find files by name pattern
 - **Command construction**: let the AI compose `find` / `sed` / `sort` pipelines and run allowlisted commands in an isolated subprocess, returning the output
 - **Log and error interpretation**: have the AI explain a block of error output and suggest possible causes
-- **A real terminal**: multiple tabs, split panes, focus mode, with a PTY that loads your real `.zshrc` / PowerShell profile
+- **A real terminal**: multiple tabs, split panes, focus mode, with a PTY that loads your real `.zshrc`
 
 kaya does **not** do, and does not try to do, the following:
 
@@ -146,7 +146,7 @@ When you input text, when the AI reads a file, and when tool results come back, 
 
 When you send a message in the chat or let the AI call a tool, the scrubbed chat text and scrubbed tool results are sent to the **model source you picked in the top-bar model switcher** (Built-in model / My Models):
 
-- **Built-in model (default, yunhou `/chat` proxy)**: scrubbed content is sent over your login token (JWT) to the **yunhou first-party server**, which answers on your behalf with yunhou's DeepSeek key. Before sending, the kaya client trims to the server's limits (message count / per-message bytes / total bytes — the oldest history is dropped first). Your login token (refresh_token) lives only in the system keychain (macOS Keychain / Windows Credential Manager). The "Built-in model" entry in the top-bar model switcher expands into the server-provided model catalog: the default is "Follow default" (no pinned model id — tracks the server-side default as it changes), or you can pick a specific model from the catalog; when the catalog is unavailable (signed out / no access / not enabled), it falls back to a single static row.
+- **Built-in model (default, yunhou `/chat` proxy)**: scrubbed content is sent over your login token (JWT) to the **yunhou first-party server**, which answers on your behalf with yunhou's DeepSeek key. Before sending, the kaya client trims to the server's limits (message count / per-message bytes / total bytes — the oldest history is dropped first). Your login token (refresh_token) lives only in the system keychain (macOS Keychain). The "Built-in model" entry in the top-bar model switcher expands into the server-provided model catalog: the default is "Follow default" (no pinned model id — tracks the server-side default as it changes), or you can pick a specific model from the catalog; when the catalog is unavailable (signed out / no access / not enabled), it falls back to a single static row.
 - **OpenAI compatible (your own key)**: scrubbed content goes to the LLM provider you chose (DeepSeek / OpenAI / OpenRouter / etc.), authenticated with your API key.
 - **Ollama (local)**: inference and conversation / tool content stay on the machine (see below).
 
@@ -156,7 +156,7 @@ kaya does not send your content to unlisted or unauthorized destinations. Beyond
 
 The API key you enter in Settings is **stored only in your local system keychain**, and is sent only to the model endpoint you configured — it is never uploaded to Yunhou and never written to audit logs. kaya does **not** send your API key to any other party. kaya does **not** promise "never uploaded" — any network request needs authentication, and authentication needs the key, that is the basic mechanism of network requests.
 
-On macOS, all kaya secrets (login token, BYOK keys, OAuth tokens, Tavily key, IM channel credentials) converge into a single unified keychain item, so a normal launch asks for authorization at most once; the first launch migrates old entries and may still touch them once. Rolling back to an older app version means it cannot read the new storage and will report "not configured" — the data is not lost, but credentials must be re-entered. Windows keeps its existing Credential Manager layout.
+On macOS, all kaya secrets (login token, BYOK keys, OAuth tokens, Tavily key, IM channel credentials) converge into a single unified keychain item, so a normal launch asks for authorization at most once; the first launch migrates old entries and may still touch them once. Rolling back to an older app version means it cannot read the new storage and will report "not configured" — the data is not lost, but credentials must be re-entered.
 
 Provider OAuth tokens (Kimi Coding Plan) also live only in the keychain: the frontend structurally never receives them (the IPC payload has no token field), and the real bearer is used only inside the Rust request path and gateway memory. Every enabled endpoint of an OAuth provider must match the **same host** declared by the catalog, otherwise the credential is not sent — even if someone edits the stored base_url. Signing out clears only local credentials and does not notify the server.
 
@@ -196,12 +196,6 @@ In short, everything from your input to the AI's output goes through:
 3. Drag `kaya.app` into the `/Applications` folder
 4. Open kaya from Launchpad or `/Applications`
 
-**Windows: Download the installer (x64)**
-
-1. Visit the [official international download page](https://yunhou.ai/download) (or the [China download page](https://www.yunhouai.com/download)) and download `kaya-intl-vX.Y.Z-windows-x64.exe` (China build: `kaya-vX.Y.Z-windows-x64.exe`; NSIS installer; an `.msi` of the same version is also available)
-2. Run the installer and follow the wizard
-3. Open kaya from the Start menu
-
 **First Launch (macOS)**
 
 If macOS shows "cannot be opened because Apple cannot check it for malicious software":
@@ -212,7 +206,7 @@ If macOS shows "cannot be opened because Apple cannot check it for malicious sof
 
 Do not disable Gatekeeper, and do not run privilege-escalation commands from unknown sources.
 
-> The official installers are the recommended way (DMG on macOS, exe / msi on Windows). Pre-compiled CLI releases are currently paused; advanced users who need the CLI should refer to the separate CLI documentation.
+> Only official macOS DMG installers are recommended. Pre-compiled CLI releases are currently paused; advanced users who need the CLI should refer to the separate CLI documentation.
 
 ---
 
@@ -225,7 +219,7 @@ After opening kaya for the first time, do the following.
 By default kaya uses the **built-in model** (the yunhou `/chat` proxy — the server answers with yunhou's DeepSeek key), so you don't need to apply for an API key. You only need to sign in to your yunhou account:
 
 1. Click **⚙ Settings**, or click **Sign in with WeChat** in the chat window (the account icon / sign-in button in the top bar)
-2. Your system browser opens a WeChat scan page → scan → you're redirected back to kaya (the token is written to the system keychain: macOS Keychain / Windows Credential Manager)
+2. Your system browser opens a WeChat scan page → scan → you're redirected back to kaya (the token is written to the system keychain: macOS Keychain)
 3. Return to the chat window and ask away. Subscription / trial status is under **⚙ Settings → Account**
 
 > On the international build (intl), sign-in is via **GitHub** (also completed in the system browser with an automatic redirect back to kaya), and subscription payment goes through the **PayPal** checkout (website: yunhou.ai); the rest of the flow is the same as the China build.
@@ -246,7 +240,7 @@ If you want to use your own LLM key:
 
 Once configured, kaya remembers your settings. You do not need to reconfigure next time.
 
-> Models are maintained in one place — **Settings → Models** (a two-level provider → model structure; a single provider can carry Chat / Anthropic / OpenAI endpoints plus a model list), so configuring once makes it usable everywhere; **Settings → Coding Agents only picks** — in the agent detail page's **Model Gateway** card, turn on **Attach via gateway** and pick a default model. API keys all live in the system keychain (macOS Keychain / Windows Credential Manager).
+> Models are maintained in one place — **Settings → Models** (a two-level provider → model structure; a single provider can carry Chat / Anthropic / OpenAI endpoints plus a model list), so configuring once makes it usable everywhere; **Settings → Coding Agents only picks** — in the agent detail page's **Model Gateway** card, turn on **Attach via gateway** and pick a default model. API keys all live in the system keychain (macOS Keychain).
 
 ---
 
@@ -446,7 +440,7 @@ If the AI stalls or answers poorly:
 
 **Paste Images**
 
-Press **⌘V** (**Ctrl+V** on Windows) in the chat input to paste images: kaya automatically strips metadata such as EXIF / GPS and downsamples oversized images. Up to 4 images per message, 5 MB each; png / jpeg / webp / gif are supported. Images go only to the model you picked: they are sent along with the message only when you use your own model (BYOK) and that model supports image input; under **Settings → Models**, each entry can declare **Image input: Auto / Supported / Not supported** — "Auto" resolves through catalog distillation → the LiteLLM snapshot. The builtin model cannot see images yet; sending with images attached is blocked with a notice. Images are in-memory: never written to disk, never in audit content (only mime and byte count are recorded). Sent messages carry a **Send to agent** button that stages the image under `~/.kaya/tmp-images/` (0o600) and hands the **absolute path** to a coding agent running in a terminal tab (the agent itself must support reading images). Images do not persist across sessions: after a new conversation, images in earlier messages show a "Cleared with the session" placeholder.
+Press **⌘V** in the chat input to paste images: kaya automatically strips metadata such as EXIF / GPS and downsamples oversized images. Up to 4 images per message, 5 MB each; png / jpeg / webp / gif are supported. Images go only to the model you picked: they are sent along with the message only when you use your own model (BYOK) and that model supports image input; under **Settings → Models**, each entry can declare **Image input: Auto / Supported / Not supported** — "Auto" resolves through catalog distillation → the LiteLLM snapshot. The builtin model cannot see images yet; sending with images attached is blocked with a notice. Images are in-memory: never written to disk, never in audit content (only mime and byte count are recorded). Sent messages carry a **Send to agent** button that stages the image under `~/.kaya/tmp-images/` (0o600) and hands the **absolute path** to a coding agent running in a terminal tab (the agent itself must support reading images). Images do not persist across sessions: after a new conversation, images in earlier messages show a "Cleared with the session" placeholder.
 
 **Tips**
 
@@ -504,7 +498,7 @@ The task list tracks **your long-term todos**; the cross-agent ToDo List tracks 
 
 **Basic Terminal Operations**
 
-The right panel is your real shell: a login zsh on macOS (it loads your `.zshrc`, so aliases / environment variables / conda all match a native terminal); PowerShell on Windows (pwsh 7 preferred, falling back to the built-in Windows PowerShell 5.1; a git-bash user's `$SHELL` setting is respected and follows the original POSIX path). Common actions:
+The right panel is your real shell: a login zsh on macOS (it loads your `.zshrc`, so aliases / environment variables / conda all match a native terminal). Common actions:
 
 - Type a command and press **Enter** to run it
 - Select text with the mouse, press **⌘C** to copy, **⌘V** to paste
@@ -525,7 +519,7 @@ kaya supports opening multiple terminals at once; each tab is an independent she
 | Next tab | **⌘⇧]** |
 | Reorder tabs (when focus is on the tab bar) | **⌥⌘←** / **⌥⌘→** |
 
-Each tab has its own working directory, command history, and scrollback. When a tab is closed, its command history is automatically merged back into the global history (on macOS it merges into `~/.zsh_history`; on Windows each tab's history lives in PowerShell's PSReadLine history and is merged into kaya's own global history file on close, leaving your shell history untouched).
+Each tab has its own working directory, command history, and scrollback. When a tab is closed, its command history is automatically merged back into `~/.zsh_history`.
 
 **Font Size**
 
@@ -605,7 +599,7 @@ Open **Agents** from the app menu (or click the Agents icon on the right side of
 - **Custom command names (renamed agents are still recognized)**: if you renamed an agent's CLI command (e.g. you use `myclaude` instead of `claude`), add those names in the "Command names" field on the agent's card (comma-separated, full-width commas accepted). Once saved, install detection, foreground-process recognition, and the launch command all accept both the original and your custom names. Saving works even when nothing is currently detected — the status turns positive automatically once the command is on PATH. Process aliases of the agent's official binary are also recognized out of the box (e.g. after restarting a session with `kimi -r`, the kimi code process shows up as `kimi-code`) — no manual entry needed
 - **Model connection (the "Model Gateway" card)**: the agent detail page's **Model Gateway** card handles model connection — an **Attach via gateway** toggle plus a **default model** picker (options = library models available for that agent's protocol family, grouped by provider; unselectable ones carry the reason). Adding, editing, and deleting providers and models all happen in **Settings → Models** — models are maintained in that one place. **This is the same library as "My models" on the chat side** — one provider carries three optional protocol endpoints (Chat / Anthropic / OpenAI) plus a model list, each agent picks what it needs, and the same provider is visible and usable for chat in Settings. Once connected, the agent's config converges to the gateway form: the endpoint always points at the local loopback gateway, the model shows a friendly name (e.g. "Deepseek (deepseek-flash)"), and **neither the real endpoint address nor the API key ever lands in the agent's config file**; turning the toggle off strips kaya's configuration and restores original managed keys from the pre-takeover snapshot; original provider/model entries are filled only when missing, with current entries of the same name taking precedence
   - **Protocol-based attachment**: Claude Code uses Anthropic endpoints; Kimi Code / OpenCode use Chat-compatible endpoints: an enabled, nonempty OpenAI endpoint declaring chat/both takes priority, falling back to the Chat endpoint only when that slice is unavailable. Binding a default Codex model in Settings requires an enabled OpenAI endpoint declaring Responses or both. Once attached, Codex’s in-agent picker can use Responses-to-Chat adapted models from Chat-only providers. The agent catalog and attachment diagnostics show availability and explain incompatible models
-  - **API keys live in the system keychain (macOS Keychain / Windows Credential Manager)** (shared with the chat-side models; the library file itself holds **no** keys). When kaya edits a config from chat, a grant card asks for your confirmation before anything hits disk; secret values are never echoed back into the chat; deleting a provider **also deletes its key** (the confirmation dialog says so)
+  - **API keys live in the system keychain (macOS Keychain)** (shared with the chat-side models; the library file itself holds **no** keys). When kaya edits a config from chat, a grant card asks for your confirmation before anything hits disk; secret values are never echoed back into the chat; deleting a provider **also deletes its key** (the confirmation dialog says so)
   - **Codex isolation and optional global takeover**: by default, the separate kaya profile affects only Codex launched from kaya or explicitly selecting that profile. Enabling **Global takeover** also points the official configuration at the gateway, affecting plain Codex and sessions launched by the ChatGPT desktop app; confirmation is required. Disabling it, stopping the gateway, quitting, and crash reconciliation share the same snapshot restore process. Failed restoration keeps the snapshot and reports the problem
   - **Model pickers** list library models available for the agent protocol, grouped by provider with names, context windows, and capability information. **Show bound model only** narrows the list. Library additions, removals, and capability changes propagate to the agent; kaya manages this model-selection surface while attached
   - **The model library is the single source of truth and the only writer, and one provider can serve several agents at once**: which agent is using which provider's which model is recorded explicitly (not inferred by comparing config values), so editing or deleting a provider acts directly on the agents using it. kaya's AI assistant cannot change the model-identity keys in an agent's config file either (model name / endpoint address / key) — such edits are refused and it is pointed at the model library instead
@@ -633,7 +627,7 @@ Tick items and choose **Apply selected**; the two paths run independently and **
 
 **Semantic verification**: reading the file back only proves "it was written", not "it took effect". Keys that map to a status-line dimension enter "pending confirmation"; once the agent restarts and the value is parsed, they flip to "effective". Timing out flips to "unconfirmed" — **no automatic rollback**; that call is yours.
 
-**Undo** checks the current file hash against what this application wrote; if you edited it afterward, kaya preserves your edits and refuses to overwrite them. AI undo state lasts only for the current app process; built-in recommendations keep their separate **Revert**. Apply and rollback on the same config file are serialized per path, so they cannot overwrite each other. Script-based recommendations are unsupported on Windows; Kimi Code uses its official default status line.
+**Undo** checks the current file hash against what this application wrote; if you edited it afterward, kaya preserves your edits and refuses to overwrite them. AI undo state lasts only for the current app process; built-in recommendations keep their separate **Revert**. Apply and rollback on the same config file are serialized per path, so they cannot overwrite each other. Kimi Code uses its official default status line.
 
 Model names, endpoints, credentials, and thinking default efforts remain managed exclusively in **Settings → Models** — they cannot be changed through config optimization. Codex's `model_reasoning_effort` and claude's supported capabilities / effort level are on the refused-key list because the library projects them.
 
@@ -677,8 +671,6 @@ Under `~/.kaya/`, the following commands are available:
 - `grep` / `egrep` / `fgrep` / `rg` / `ag` / `ack` / `sed -n`: search file content
 - `sort` / `uniq` / `tr` / `cut` / `nl`: rearrange and transform text
 - `strings` / `xxd` / `hexdump` / `od` / `base64` / `base32`: view binary or encoded content
-
-On Windows, the PowerShell equivalents `Select-String` (`sls`) and `findstr` are available too, with the same rule that every path must live under `~/.kaya/`.
 
 Even commands that return only counts or hashes, such as `wc`, remain subject to trusted-read checks when given file paths. They cannot be used to inspect file content or sizes outside `~/.kaya/`.
 
@@ -744,7 +736,7 @@ Since v2.1.0, kaya can bridge IM messages to this machine: message the bot in Fe
 **How to enable**
 
 1. Open **⚙ Settings** → the **IM Channels** tab (also reachable directly from the system menu: kaya → **IM Channels…**) and pick a platform — **Feishu** and **Slack** are open for setup in this version; **the WeCom entry is currently greyed out as "(coming soon)"** (existing WeCom configs are preserved and will be re-enabled in a later version)
-2. Feishu: **recommended — click "Connect via Feishu QR"** (Feishu only): scan the QR code with the Feishu mobile app and confirm — kaya automatically creates the app and fills in the App ID plus the creator's open_id in the allowlist; the App Secret goes straight into the **system keychain (macOS Keychain / Windows Credential Manager)**, never to disk, never echoed back
+2. Feishu: **recommended — click "Connect via Feishu QR"** (Feishu only): scan the QR code with the Feishu mobile app and confirm — kaya automatically creates the app and fills in the App ID plus the creator's open_id in the allowlist; the App Secret goes straight into the **system keychain (macOS Keychain)**, never to disk, never echoed back
    - Manual configuration (fallback): create an app yourself on the [Feishu Open Platform](https://open.feishu.cn) or the WeCom admin console, then enter the Feishu App ID + App Secret, or the WeCom BotID + Secret
 3. Slack (**manual only, no QR code**): create an app at [api.slack.com/apps](https://api.slack.com/apps) → enable **Socket Mode** and generate an App-Level Token (`xapp-` prefix, scope `connections:write`) → add the OAuth scope `chat:write` → subscribe to the `message.channels` / `message.groups` / `message.im` / `message.mpim` events under Event Subscriptions → install the app to your workspace to get the Bot Token (`xoxb-` prefix) → back in Settings → IM Channels, fill in both tokens (both go straight into the system keychain) plus a member ID allowlist
 4. Configure the **admission allowlist**: one user ID per line (Feishu `open_id`, starting with `ou_`; Slack member ID, starting with `U` — copyable from the member's profile page; WeCom member userid); Feishu QR provisioning locks it to the creator automatically
@@ -977,7 +969,7 @@ Open **⚙ Settings**. On wide windows the left side shows grouped navigation �
 
 **IM Channels**
 
-Bridge Feishu / Slack / WeCom messages to your local kaya: configure the platform credentials (stored in the system keychain: macOS Keychain / Windows Credential Manager) and the admission allowlist, start / stop the channel, and view its running status. See [Use kaya via Feishu / Slack / WeCom](#use-kaya-via-feishu--slack--wecom).
+Bridge Feishu / Slack / WeCom messages to your local kaya: configure the platform credentials (stored in the system keychain: macOS Keychain) and the admission allowlist, start / stop the channel, and view its running status. See [Use kaya via Feishu / Slack / WeCom](#use-kaya-via-feishu--slack--wecom).
 
 **Coding Agents**
 
@@ -1083,8 +1075,6 @@ About is not a Settings tab. Open the standalone About dialog from the **system 
 
 ## Keyboard Shortcuts
 
-> **Windows hotkey mapping**: the tables below show the macOS ⌘-based hotkeys; on Windows they all map to **Ctrl+Shift** combos (e.g. ⌘T → **Ctrl+Shift+T** for a new tab, ⌘W → **Ctrl+Shift+W** to close, ⌘D → **Ctrl+Shift+D** to split), and ⌥⌘ arrow keys map to **Ctrl+Alt** arrows; one exception: the macOS horizontal split ⌘⇧D has no Windows counterpart — use **Ctrl+Shift+S** for a stacked split on Windows; everything else (Enter / Esc, etc.) is the same on both platforms.
-
 **Tabs**
 
 | Shortcut | Action |
@@ -1116,7 +1106,7 @@ The chat panel also has a persistent ‹/› handle on its right edge: click ‹
 
 | Shortcut | Action |
 |---|---|
-| **⌘,** (**Ctrl+,** on Windows) | Open Settings |
+| **⌘,** | Open Settings |
 
 **Terminal Font**
 
@@ -1210,10 +1200,9 @@ Open **⚙ Settings** → **Audit**, pick a session, view the event stream or ru
 
 **Which platforms are supported?**
 
-Both macOS and Windows versions are currently released:
+Currently only macOS is released:
 
 - **macOS**: requires macOS 12 or later; one universal DMG covers both Apple Silicon and Intel
-- **Windows**: x64, available as both NSIS (`.exe`) and MSI installers; the terminal is PowerShell (pwsh 7 preferred, Windows PowerShell 5.1 as fallback)
 
 **Does the model gateway slow things down?**
 

@@ -22,7 +22,7 @@
 
 **支持哪些平台？**
 
-macOS（Apple Silicon 与 Intel 通用，dmg 安装包）和 Windows x64（msi / nsis 安装包，推荐 nsis）。Linux 暂不支持。安装包统一从 [kaya 官网下载页](https://www.yunhouai.com/download) 下载。
+macOS 12 或更高（Apple Silicon 与 Intel 通用，dmg 安装包）。Windows 与 Linux 暂不提供。安装包统一从 [kaya 官网下载页](https://www.yunhouai.com/download) 下载。
 
 **macOS 提示"无法验证开发者"怎么办？**
 
@@ -35,10 +35,6 @@ macOS（Apple Silicon 与 Intel 通用，dmg 安装包）和 Windows x64（msi /
 - 点「允许」一次，该目录之后不再弹（每个新目录仍会问一次，这是 macOS 设计，无法在 app 层消除）。
 - 如果你经常让 AI 跑 shell，可以一次性给 kaya 完全磁盘访问（系统设置 → 隐私与安全性 → 完全磁盘访问 → 添加 kaya.app）。kaya 的 5 道隐私关卡仍然保证 LLM 默认看不到你的文件内容；FDA 只是让 kaya 的终端子进程能正常工作。
 - macOS Sequoia 起系统每月会重新询问一次屏幕录制权限，这是系统行为，所有桌面 app 都会遇到。
-
-**Windows 上用哪个 shell？**
-
-默认 PowerShell 7（pwsh），没有则回退到系统自带的 Windows PowerShell 5.1；git-bash 用户可通过 `$SHELL` 沿用原 POSIX 环境。快捷键在 Windows 上映射为 Ctrl+Shift 系（对应 macOS 的 ⌘ 系）。
 
 ---
 
@@ -64,7 +60,7 @@ macOS（Apple Silicon 与 Intel 通用，dmg 安装包）和 Windows x64（msi /
 
 **API key 存在哪里？**
 
-只存在你本机的**系统钥匙串**（macOS Keychain / Windows Credential Manager，v2.2.1 起；更早版本的本地配置会自动迁移），在你向所选 LLM 服务商发请求时随鉴权头发送，用于该服务商的鉴权。不会发给任何其他方，不写审计日志。kaya 不承诺「完全不上传」——任何联网请求都需要鉴权，鉴权就需要 key。
+只存在你本机的**系统钥匙串**（macOS Keychain，v2.2.1 起；更早版本的本地配置会自动迁移），在你向所选 LLM 服务商发请求时随鉴权头发送，用于该服务商的鉴权。不会发给任何其他方，不写审计日志。kaya 不承诺「完全不上传」——任何联网请求都需要鉴权，鉴权就需要 key。
 
 **AI 会删掉我的文件吗？**
 
@@ -104,11 +100,11 @@ AI 尝试的命令可能：落在白名单之外（默认拒绝）、是破坏�
 
 **每个标签页是独立 shell 吗？**
 
-是。每 tab 一条独立 PTY，加载你的 `.zshrc`（或 Windows 上的 PowerShell profile），环境变量、alias、conda 与原生终端一致。每 tab 有自己的工作目录、命令历史和滚动历史；关闭时历史自动合并回全局 shell 历史。
+是。每 tab 一条独立 PTY，加载你的 `.zshrc`，环境变量、alias、conda 与原生终端一致。每 tab 有自己的工作目录、命令历史和滚动历史；关闭时历史自动合并回全局 shell 历史。
 
 **常用快捷键？**
 
-macOS：⌘T 新标签、⌘W 关闭、⌘1–9 切换、⌘D / ⌘⇧D 分屏、⌘⌥方向键切换窗格、⌘⇧F 聚焦、⌘0/=/- 字号。Windows 对应 Ctrl+Shift 系。完整列表见 [用户手册 · 快捷键](docs/PRODUCT.md)。
+⌘T 新标签、⌘W 关闭、⌘1–9 切换、⌘D / ⌘⇧D 分屏、⌘⌥方向键切换窗格、⌘⇧F 聚焦、⌘0/=/- 字号。完整列表见 [用户手册 · 快捷键](docs/PRODUCT.md)。
 
 **标签页断开了怎么办？**
 
